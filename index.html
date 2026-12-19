@@ -1,37 +1,248 @@
-<!-- TODO 1: Create the HTML Boilerplate -->
- <!DOCTYPE html>
- <html lang="en">
- <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BoaS's Portfolio </title>
- </head>
-    <body>
-        <h1>BoaS's Portfolio</h1>
-        <h2>I'm a web Developer</h2>
-        <hr>
-        <h3><a href="./public/movie-ranking.html">Movie Ranking Project</a></h3>
-        <img src="./assets/images/movie-ranking.png" alt="Movie Ranking Project Preview" height="200">
-        <h3><a href="./public/birthday-invite.html">Birthday Invite Project</a></h3>
-        <img src="./assets/images/birthday-invite.png" alt="Birthday Invite Project Preview" height="200">
-        <hr>
-        <h3>
-            <a href="./public/about.html">About Me</a>
-            <a href="./public/contact.html">Contact Me</a>
-        </h3>
-    </body>
- </html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Quiz être &amp; avoir à deux</title>
+<meta name="description" content="Quiz de conjugaison en français sur les verbes être et avoir à tous les temps et modes, jouable à deux en direct. Chaque joueur répond à 15 questions à choix multiples et voit le score de l’autre en temps réel. Style jeu coloré, proche d’un Kahoot simplifié.">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbf7ef;--card:#fff;--ink:#23201b;--mute:#6f685c;--line:#e6dfd0;--acc:#d8472b;--acc2:#2a6f97;--ok:#2f8f4e;--okbg:#e3f4e8;--ko:#c0392b;--kobg:#fbe5e1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a17;--card:#272420;--ink:#f3eee4;--mute:#a79f90;--line:#3a352d;--acc:#ff7a5c;--acc2:#6bb6e0;--ok:#6fd08c;--okbg:#1f3a28;--ko:#ff8a7a;--kobg:#42231f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1a17;--card:#272420;--ink:#f3eee4;--mute:#a79f90;--line:#3a352d;--acc:#ff7a5c;--acc2:#6bb6e0;--ok:#6fd08c;--okbg:#1f3a28;--ko:#ff8a7a;--kobg:#42231f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.6rem;margin:8px 0 4px;letter-spacing:-.5px}
+h1 span{color:var(--acc)}
+p.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+input[type=text]{width:100%;font:inherit;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.big{width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:1.05rem;margin-top:12px}
+.big:disabled{opacity:.5}
+.players{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.pl{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.9rem}
+.pl.me{border-color:var(--acc2)}
+.pl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.pl .bar i{display:block;height:100%;background:var(--acc2);width:0;transition:width .3s}
+.pl.wait{color:var(--mute);border-style:dashed}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem;margin-bottom:6px}
+.tag{display:inline-block;background:var(--acc2);color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700;margin-right:6px}
+.q{font-size:1.5rem;font-weight:700;margin:12px 0 16px}
+.q u{text-decoration:none;border-bottom:3px dashed var(--acc);padding:0 14px}
+.opts{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.opt{padding:14px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.05rem;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc2)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.ko{background:var(--kobg);border-color:var(--ko);color:var(--ko)}
+.fb{min-height:1.5em;margin:12px 0 0;font-weight:700}
+.hidden{display:none}
+.score{font-size:3rem;font-weight:800;text-align:center;margin:4px 0}
+.center{text-align:center}
+.links{font-size:.85rem;color:var(--mute);margin-top:10px}
+@media (max-width:380px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Être <span>&amp;</span> avoir</h1>
+<p class="sub">Quiz de conjugaison à deux : tous les temps, tous les modes.</p>
 
-<!-- TODO 2: Add Your previous projects' HTML into the public folder -->
+<div class="card" id="players"></div>
 
-<!-- TODO 3: Take screenshots of your project previews and add the images to the images folder -->
+<div class="card" id="home">
+  <label for="nm"><b>Ton prénom</b></label>
+  <input id="nm" type="text" maxlength="16" value="Joueuse" autocomplete="off">
+  <button class="big" id="host" style="background:var(--acc2)">Créer une partie à deux</button>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <input id="code" type="text" maxlength="5" placeholder="Code de ton amie" autocomplete="off" style="text-transform:uppercase">
+    <button class="big" id="join" style="margin:0;width:auto;padding:0 18px;background:var(--acc2)">Rejoindre</button>
+  </div>
+  <p class="links" id="st">L’une clique sur « Créer une partie » et donne le code à l’autre, qui le tape puis clique sur « Rejoindre ». Ensuite, vous cliquez toutes les deux sur « Jouer ». Vous avez les mêmes questions.</p>
+  <button class="big" id="go">Jouer (15 questions)</button>
+</div>
 
-<!-- TODO 4: Add titles/subtitles etc. -->
+<div class="card hidden" id="game">
+  <div class="meta"><span id="prog"></span><span id="sc"></span></div>
+  <div id="tags"></div>
+  <div class="q" id="q"></div>
+  <div class="opts" id="opts"></div>
+  <p class="fb" id="fb"></p>
+  <button class="big hidden" id="next">Suivant</button>
+</div>
 
-<!-- TODO 5: Add a link to the project pages -->
+<div class="card hidden center" id="end">
+  <div>Ton score</div>
+  <div class="score" id="fin"></div>
+  <p id="cmp"></p>
+  <button class="big" id="again">Nouvelle partie</button>
+</div>
+</main>
 
-<!-- TODO 6: Add images to show the project previews
-HINT for TODO 6: You can use the height attribute set to 200 to make the image smaller:
-https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#attr-height -->
+<script>
+const P=["je","tu","il/elle","nous","vous","ils/elles"];
+const N=null;
+const T=[
+ {k:"présent",s:"au présent",
+  e:["suis","es","est","sommes","êtes","sont"],a:["ai","as","a","avons","avez","ont"]},
+ {k:"imparfait",s:"à l’imparfait",
+  e:["étais","étais","était","étions","étiez","étaient"],a:["avais","avais","avait","avions","aviez","avaient"]},
+ {k:"passé simple",s:"au passé simple",
+  e:["fus","fus","fut","fûmes","fûtes","furent"],a:["eus","eus","eut","eûmes","eûtes","eurent"]},
+ {k:"futur simple",s:"au futur simple",
+  e:["serai","seras","sera","serons","serez","seront"],a:["aurai","auras","aura","aurons","aurez","auront"]},
+ {k:"conditionnel présent",s:"au conditionnel présent",
+  e:["serais","serais","serait","serions","seriez","seraient"],a:["aurais","aurais","aurait","aurions","auriez","auraient"]},
+ {k:"subjonctif présent",s:"au subjonctif présent",sub:1,
+  e:["sois","sois","soit","soyons","soyez","soient"],a:["aie","aies","ait","ayons","ayez","aient"]},
+ {k:"impératif présent",s:"à l’impératif présent",imp:1,
+  e:[N,"sois",N,"soyons","soyez",N],a:[N,"aie",N,"ayons","ayez",N]},
+ {k:"passé composé",s:"au passé composé",
+  e:["ai été","as été","a été","avons été","avez été","ont été"],a:["ai eu","as eu","a eu","avons eu","avez eu","ont eu"]},
+ {k:"plus-que-parfait",s:"au plus-que-parfait",
+  e:["avais été","avais été","avait été","avions été","aviez été","avaient été"],a:["avais eu","avais eu","avait eu","avions eu","aviez eu","avaient eu"]}
+];
+const V=[["être","e"],["avoir","a"]];
 
-<!-- TODO 7: Add the Contact Me and About Me page links -->
+function rng(seed){let a=seed*2654435761>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const vowel=/^[aeiouéêâh]/i;
+function sentence(t,i,form){
+  if(t.imp)return form+" !";
+  if(t.sub){const e=vowel.test(form);
+    if(i===0)return e?"que j’"+form:"que je "+form;
+    if(i===2)return "qu’"+P[2]+" "+form;
+    if(i===5)return "qu’"+P[5]+" "+form;
+    return "que "+P[i]+" "+form;}
+  if(i===0&&vowel.test(form))return "j’"+form;
+  return P[i]+" "+form;
+}
+function build(seed){
+  const r=rng(seed),qs=[];
+  const combos=[];
+  V.forEach(v=>T.forEach(t=>{for(let i=0;i<6;i++)if(t[v[1]][i])combos.push([v,t,i])}));
+  const picks=shuffle(combos,r).slice(0,15);
+  picks.forEach(([v,t,i])=>{
+    const ans=t[v[1]][i];
+    const pool=new Set();
+    t[v[1]].forEach(f=>f&&pool.add(f));
+    T.forEach(t2=>{const f=t2[v[1]][i];if(f)pool.add(f)});
+    const other=V.find(x=>x!==v)[1];
+    if(t[other][i])pool.add(t[other][i]);
+    pool.delete(ans);
+    const opts=shuffle([...pool],r).slice(0,3);
+    qs.push({v:v[0],t,i,ans,opts:shuffle([ans,...opts],r)});
+  });
+  return qs;
+}
+
+const $=id=>document.getElementById(id);
+let game=1,qs=[],idx=0,score=0,done=false,locked=false,name="Joueuse",peer=null,conn=null,remote=null;
+
+function pub(){if(conn&&conn.open)conn.send({name,score,idx,done,game})}
+function st(t){$("st").textContent=t}
+function wire(c){
+  conn=c;
+  c.on("open",()=>{st("Connectée ! Cliquez sur « Jouer » toutes les deux.");pub();renderPlayers()});
+  c.on("data",d=>{if(d&&typeof d==="object"){remote={name:String(d.name||"").slice(0,16),score:Number(d.score)||0,idx:Number(d.idx)||0,done:!!d.done};renderPlayers()}});
+  c.on("close",()=>{remote=null;conn=null;st("Ton amie s’est déconnectée.");renderPlayers()});
+  c.on("error",()=>st("Erreur de connexion."));
+}
+function mkPeer(id){
+  if(typeof Peer==="undefined"){st("Impossible de charger PeerJS : vérifie ta connexion.");return null}
+  const p=new Peer(id);
+  p.on("error",e=>st(e.type==="peer-unavailable"?"Code introuvable : vérifie-le.":"Erreur : "+e.type));
+  return p;
+}
+$("host").onclick=()=>{
+  const code=Math.random().toString(36).slice(2,7).toUpperCase().replace(/[^A-Z0-9]/g,"X");
+  if(peer)peer.destroy();
+  peer=mkPeer("etreavoir-"+code);if(!peer)return;
+  st("Création…");
+  peer.on("open",()=>st("Ton code : "+code+" — donne-le à ton amie. En attente…"));
+  peer.on("connection",wire);
+};
+$("join").onclick=()=>{
+  const code=$("code").value.trim().toUpperCase();
+  if(code.length<3){st("Tape le code de ton amie.");return}
+  if(peer)peer.destroy();
+  peer=mkPeer();if(!peer)return;
+  st("Connexion…");
+  peer.on("open",()=>wire(peer.connect("etreavoir-"+code,{reliable:true})));
+};
+
+function renderPlayers(){
+  const box=$("players");box.textContent="";
+  const wrap=document.createElement("div");wrap.className="players";
+  const mk=(n,s,p,me,dn)=>{
+    const d=document.createElement("div");d.className="pl"+(me?" me":"");
+    const b=document.createElement("b");b.textContent=(me?"Toi · ":"")+n;
+    const t=document.createElement("span");t.textContent=s+" pt"+(s>1?"s":"")+(dn?" · terminé":"");
+    const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width=Math.round(p*100)+"%";bar.appendChild(i);
+    d.append(b,t,bar);return d};
+  wrap.appendChild(mk(name,score,idx/15,true,done));
+  let other=null;
+  if(remote&&remote.name)other={presence:remote};
+  if(other){const p=other.presence;wrap.appendChild(mk(String(p.name).slice(0,16),Number(p.score)||0,(Number(p.idx)||0)/15,false,!!p.done));}
+  else{const d=document.createElement("div");d.className="pl wait";d.textContent="Pas encore d’amie connectée (solo)";wrap.appendChild(d)}
+  box.appendChild(wrap);
+  $("cmp").textContent="";
+  if(done&&other&&other.presence.done){
+    const o=Number(other.presence.score)||0,on=String(other.presence.name).slice(0,16);
+    $("cmp").textContent=o>score?on+" gagne avec "+o+" points !":o<score?"Bravo, tu gagnes contre "+on+" ("+o+") !":"Égalité parfaite avec "+on+" !";
+  }else if(done&&other)$("cmp").textContent="On attend que "+String(other.presence.name).slice(0,16)+" finisse…";
+}
+
+function show(id){["home","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+
+function ask(){
+  const q=qs[idx];locked=false;
+  $("prog").textContent="Question "+(idx+1)+" / 15";
+  $("sc").textContent="Score : "+score;
+  $("tags").textContent="";
+  [q.v,q.t.k].forEach(x=>{const s=document.createElement("span");s.className="tag";s.textContent=x;$("tags").appendChild(s)});
+  const pr=q.t.imp?"":(q.t.sub?"que "+(q.i===0?"je/j’":q.i===2||q.i===5?"qu’"+P[q.i]:P[q.i]):(q.i===0?"je/j’":P[q.i]));
+  const qq=$("q");qq.textContent="";
+  qq.append(pr+" ");const u=document.createElement("u");u.textContent="\u00A0\u00A0\u00A0\u00A0";qq.appendChild(u);
+  if(q.t.imp)qq.append(" ! ("+P[q.i]+")");
+  const o=$("opts");o.textContent="";
+  q.opts.forEach(f=>{const b=document.createElement("button");b.className="opt";b.textContent=f;b.onclick=()=>pick(b,f);o.appendChild(b)});
+  $("fb").textContent="";$("fb").style.color="";
+  $("next").classList.add("hidden");
+  renderPlayers();pub();
+}
+function pick(btn,f){
+  if(locked)return;locked=true;
+  const q=qs[idx];
+  const ok=f===q.ans;
+  [...$("opts").children].forEach(b=>{b.disabled=true;if(b.textContent===q.ans)b.classList.add("ok")});
+  if(ok)score++;else btn.classList.add("ko");
+  const full=q.v+" "+q.t.s+" : "+sentence(q.t,q.i,q.ans);
+  $("fb").textContent=(ok?"Bravo ! ":"Presque ! ")+full;
+  $("fb").style.color=ok?"var(--ok)":"var(--ko)";
+  $("sc").textContent="Score : "+score;
+  $("next").textContent=idx===14?"Voir mon score":"Suivant";
+  $("next").classList.remove("hidden");
+  idx++;renderPlayers();pub();
+}
+function start(){
+  name=($("nm").value.trim()||"Joueuse").slice(0,16);
+  qs=build(game);idx=0;score=0;done=false;
+  show("game");ask();
+}
+$("go").onclick=start;
+$("next").onclick=()=>{
+  if(idx>=15){done=true;$("fin").textContent=score+" / 15";show("end");renderPlayers();pub()}
+  else ask();
+};
+$("again").onclick=()=>{game++;start()};
+renderPlayers();
+
+
+</script>
+</body>
+</html>
